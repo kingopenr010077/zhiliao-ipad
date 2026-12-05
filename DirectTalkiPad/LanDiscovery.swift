@@ -69,8 +69,11 @@ final class LanDiscovery: ObservableObject {
         let myName = self.serviceName
         var found: [Peer] = []
         for r in results {
-            if case .service(let name, _, _) = r.endpoint, name != myName {
-                found.append(Peer(name: name, host: name))
+            let endpoint: NWEndpoint = r.endpoint
+            if case .service(let name, _, _) = endpoint {
+                if name != myName {
+                    found.append(Peer(name: name, host: name))
+                }
             }
         }
         self.peers = found
