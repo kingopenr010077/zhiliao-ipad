@@ -55,7 +55,8 @@ final class LanDiscovery: ObservableObject {
             if case .failed = state { br.cancel() }
         }
         let myName = self.serviceName
-        br.browseResultsChangedHandler = { results, _ in
+        br.browseResultsChangedHandler = { (results: Set<NWBrowser.Result>, changes: Set<NWBrowser.Result.Change>) in
+            _ = changes
             var found: [Peer] = []
             for r in results {
                 if case .service(let name, _, _) = r.endpoint, name != myName {
