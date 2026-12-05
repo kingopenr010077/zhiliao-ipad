@@ -56,36 +56,19 @@ final class LanDiscovery: ObservableObject {
         br.stateUpdateHandler = { state in
             if case .failed = state { br.cancel() }
         }
-        br.browseResultsChangedHandler = { [weak self] (results: Set<NWBrowser.Result>, _: Set<NWBrowser.Result.Change>) in
-            Task { @MainActor in
-                guard let self = self else { return }
-                var found: [Peer] = []
-                for r in results {
-                    if case .service(let name, _, _) = r.endpoint, name != self.serviceName {
-                        found.append(Peer(name: name, host: name))
-                    }
+        // 显式声明闭包类型，避免 Swift 5.10 的类型推断歧义
+        let handler: @Sendable (Set<NWBrowser.Result>, Set<NWBrowser.Result.Change>) -> Void = { [weak self] results, _ in
+            var found: [Peer] = []
+            for r in results {
+                if case .service(let name, _, _) = r.endpoint, name != self?.serviceName {
+                    found.append(Peer(name: name, host: name))
                 }
-                self.peers = found
             }
+            let snapshot = found
+            Task { @MainActor in self?.peers = snapshot }
         }
+        br.browseResultsChangedHandler = handler
         br.start(queue: .global())
         self.browser = br
-    }
-
-    /// 解析服务名到主机地址（供信令连接用）
-    func resolve(name: String, completion: @escaping (String?) -> Void) {
-        let params = NWParameters.tcp
-        params.includePeerToPeer = true
-        let browser = NWBrowser(for: .bonjour(type: serviceType, domain: nil), using: params)
-        browser.browseResultsChangedHandler = { (results: Set<NWBrowser.Result>, _: Set<NWBrowser.Result.Change>) in
-            for r in results {
-                if case .service(let n, _, _) = r.endpoint, n == name {
-                    browser.cancel()
-                    completion(name)  // Network.framework 可直接用 endpoint 连，这里简化返回 name
-                    return
-                }
-            }
-        }
-        browser.start(queue: .global())
     }
 }

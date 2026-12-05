@@ -98,17 +98,13 @@ enum CryptoKitBridge {
     // MARK: - 密钥协商
 
     /// ECDH + HKDF（对应安卓 Crypto.deriveSharedKey）
+    /// 安卓：HKDF-SHA256(sharedSecret, salt=32字节0, info="directtalk-v1", 32)
     static func deriveSharedKey(own: P256.KeyAgreement.PrivateKey, peerPubDER: Data) throws -> SymmetricKey {
         let peer = try publicKeyFromDER(peerPubDER)
-        let shared = try own.sharedSecret(with: peer)
-        let salt = [UInt8](repeating: 0, count: 32)
-        let info = Array("directtalk-v1".utf8)
-        return HKDF<SHA256>.deriveKey(
-            inputKeyMaterial: shared,
-            salt: salt,
-            info: info,
-            outputByteCount: 32
-        )
+        let shared = try own.sharedSecretFromKeyAgreement(with: peer)
+        let salt = Data(repeating: 0, count: 32)
+        let info = Data("directtalk-v1".utf8)
+        return shared.hkdfDerivedSymmetricKey(using: SHA256.self, salt: salt, sharedInfo: info, outputByteCount: 32)
     }
 
     // MARK: - 消息加解密
