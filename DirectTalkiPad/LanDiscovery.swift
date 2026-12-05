@@ -3,8 +3,6 @@ import Network
 
 /// 同一 WiFi 的 mDNS 发现（对应安卓 Discovery.kt）。
 /// 广播 _directtalk._tcp. 服务，同时搜索同 WiFi 下的其他设备。
-/// 只交换"对方存在 + 局域网地址"，不经任何服务器。
-@MainActor
 final class LanDiscovery: ObservableObject {
     @Published private(set) var peers: [Peer] = []
 
@@ -41,7 +39,7 @@ final class LanDiscovery: ObservableObject {
         params.includePeerToPeer = true
         guard let ln = try? NWListener(using: params, on: NWEndpoint.Port(rawValue: port)!) else { return }
         ln.service = NWListener.Service(name: serviceName, type: serviceType)
-        ln.newConnectionHandler = { _ in /* 来电由 SignalingServer 处理，这里只广播 */ }
+        ln.newConnectionHandler = { _ in }
         ln.stateUpdateHandler = { state in
             if case .failed = state { ln.cancel() }
         }
@@ -56,18 +54,24 @@ final class LanDiscovery: ObservableObject {
         br.stateUpdateHandler = { state in
             if case .failed = state { br.cancel() }
         }
-        br.browseResultsChangedHandler = { [weak self] results, _ in
-            let myName = self?.serviceName ?? ""
+        let myName = self.serviceName
+        br.browseResultsChangedHandler = { results, _ in
             var found: [Peer] = []
             for r in results {
                 if case .service(let name, _, _) = r.endpoint, name != myName {
                     found.append(Peer(name: name, host: name))
                 }
             }
-            let snapshot = found
-            Task { @MainActor in self?.peers = snapshot }
+            DispatchQueue.main.async {
+                // 用对象标识回写，避免捕获 self 造成的 actor 歧义
+                NotificationCenter.default.post(name: .dtPeersUpdated, object: found)
+            }
         }
         br.start(queue: .global())
         self.browser = br
     }
+}
+
+extension Notification.Name {
+    static let dtPeersUpdated = Notification.Name("dtPeersUpdated")
 }
