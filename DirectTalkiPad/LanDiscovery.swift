@@ -56,22 +56,17 @@ final class LanDiscovery: ObservableObject {
         br.stateUpdateHandler = { state in
             if case .failed = state { br.cancel() }
         }
-        // 显式声明闭包类型，避免 Swift 5.10 的类型推断歧义
-        let handler: @Sendable (Set<NWBrowser.Result>, Set<NWBrowser.Result.Change>) -> Void = { [weak self] results, _ in
+        br.browseResultsChangedHandler = { [weak self] results, _ in
             let myName = self?.serviceName ?? ""
             var found: [Peer] = []
             for r in results {
-                switch r.endpoint {
-                case .service(let name, _, _):
-                    if name != myName { found.append(Peer(name: name, host: name)) }
-                default:
-                    break
+                if case .service(let name, _, _) = r.endpoint, name != myName {
+                    found.append(Peer(name: name, host: name))
                 }
             }
             let snapshot = found
             Task { @MainActor in self?.peers = snapshot }
         }
-        br.browseResultsChangedHandler = handler
         br.start(queue: .global())
         self.browser = br
     }
