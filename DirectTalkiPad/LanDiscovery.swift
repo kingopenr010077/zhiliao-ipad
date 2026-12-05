@@ -58,10 +58,14 @@ final class LanDiscovery: ObservableObject {
         }
         // 显式声明闭包类型，避免 Swift 5.10 的类型推断歧义
         let handler: @Sendable (Set<NWBrowser.Result>, Set<NWBrowser.Result.Change>) -> Void = { [weak self] results, _ in
+            let myName = self?.serviceName ?? ""
             var found: [Peer] = []
             for r in results {
-                if case .service(let name, _, _) = r.endpoint, name != self?.serviceName {
-                    found.append(Peer(name: name, host: name))
+                switch r.endpoint {
+                case .service(let name, _, _):
+                    if name != myName { found.append(Peer(name: name, host: name)) }
+                default:
+                    break
                 }
             }
             let snapshot = found
