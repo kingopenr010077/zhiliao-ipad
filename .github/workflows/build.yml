@@ -23,6 +23,7 @@ jobs:
 
       - name: Build (unsigned, device)
         run: |
+          set -o pipefail
           xcodebuild \
             -project DirectTalkiPad.xcodeproj \
             -scheme DirectTalkiPad \
@@ -32,7 +33,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            build
+            build 2>&1 | tee build.log
+          echo "=== BUILD ERRORS ==="
+          grep -E "error:|error " build.log || true
 
       - name: Pack IPA
         run: |
