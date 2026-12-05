@@ -24,6 +24,7 @@ jobs:
       - name: Build (unsigned, device)
         run: |
           set -o pipefail
+          set +e
           xcodebuild \
             -project DirectTalkiPad.xcodeproj \
             -scheme DirectTalkiPad \
@@ -34,8 +35,13 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
             build 2>&1 | tee build.log
-          echo "=== BUILD ERRORS ==="
-          grep -E "error:|error " build.log || true
+          BUILD_RC=${PIPESTATUS[0]}
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## 编译错误" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -E "error:|error |warning:" build.log | head -80 >> $GITHUB_STEP_SUMMARY || echo "(no error lines)" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit $BUILD_RC
 
       - name: Pack IPA
         run: |
