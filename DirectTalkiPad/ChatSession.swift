@@ -59,12 +59,7 @@ final class ChatSession: ObservableObject {
             guard let self = self, let type = obj["type"] as? String else { return }
             Task { @MainActor in self.handleOutgoingSignal(type: type, obj: obj) }
         }
-        NotificationCenter.default.addObserver(
-            forName: .dtPeersUpdated, object: nil, queue: .main
-        ) { [weak self] note in
-            guard let peers = note.object as? [LanDiscovery.Peer] else { return }
-            Task { @MainActor in self?.nearbyPeers = peers }
-        }
+        discovery.$peers.assign(to: &$nearbyPeers)
         startDiscovery()
     }
 
