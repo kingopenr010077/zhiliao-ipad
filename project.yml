@@ -8,12 +8,18 @@ options:
 settings:
   SWIFT_VERSION: "5.10"
   IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+packages:
+  WebRTC:
+    url: https://github.com/stasel/WebRTC.git
+    from: 158.0.0
 targets:
   DirectTalkiPad:
     type: application
     platform: iOS
     sources:
       - DirectTalkiPad
+    dependencies:
+      - package: WebRTC
     settings:
       configs:
         Debug:
