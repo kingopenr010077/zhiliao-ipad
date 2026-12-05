@@ -1,0 +1,49 @@
+name: Build iPad IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Show available SDKs
+        run: xcodebuild -showsdks
+
+      - name: Build (unsigned, device)
+        run: |
+          xcodebuild \
+            -project DirectTalkiPad.xcodeproj \
+            -scheme DirectTalkiPad \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            build
+
+      - name: Pack IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/DirectTalkiPad.app Payload/
+          zip -qry DirectTalk-iPad.ipa Payload
+          ls -lh DirectTalk-iPad.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: DirectTalk-iPad
+          path: DirectTalk-iPad.ipa
+          retention-days: 90

@@ -1,0 +1,29 @@
+name: DirectTalkiPad
+options:
+  bundleIdPrefix: com.ilex
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  groupSortPosition: bottom
+settings:
+  SWIFT_VERSION: "5.10"
+  IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+targets:
+  DirectTalkiPad:
+    type: application
+    platform: iOS
+    sources:
+      - DirectTalkiPad
+    settings:
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.ilex.directtalk.ipad
+          CODE_SIGNING_ALLOWED: NO
+          CODE_SIGN_IDENTITY: ""
+          DEVELOPMENT_TEAM: ""
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: com.ilex.directtalk.ipad
+          CODE_SIGNING_ALLOWED: NO
+          CODE_SIGN_IDENTITY: ""
+          DEVELOPMENT_TEAM: ""
+      INFOPLIST_FILE: DirectTalkiPad/Info.plist
