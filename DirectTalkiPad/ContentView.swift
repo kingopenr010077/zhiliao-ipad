@@ -113,10 +113,10 @@ struct ConnectView: View {
 
                 GroupBox("② 记事本信令（跨网络）") {
                     VStack(alignment: .leading, spacing: 10) {
-                        TextField("记事本地址", text: $session.notepad.boardURL)
+                        TextField("记事本地址", text: Binding(get: { session.notepadURL }, set: { session.notepadURL = $0 }))
                             .textFieldStyle(.roundedBorder)
                             .autocapitalization(.none)
-                        SecureField("记事本密码（两台填一样）", text: $session.notepad.password)
+                        SecureField("记事本密码（两台填一样）", text: Binding(get: { session.notepadPassword }, set: { session.notepadPassword = $0 }))
                             .textFieldStyle(.roundedBorder)
                         TextField("对方指纹（定向连接，可留空=任何人）", text: $session.notepadTarget)
                             .textFieldStyle(.roundedBorder)

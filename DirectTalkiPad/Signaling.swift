@@ -90,7 +90,8 @@ final class Signaling {
             guard let data = try? JSONSerialization.data(withJSONObject: obj),
                   var line = String(data: data, encoding: .utf8) else { return }
             line += "\n"
-            connection.send(line.data(using: .utf8)!, completion: nil)
+            let payload = Data(line.utf8)
+            connection.send(content: payload, completion: .contentProcessed({ _ in }))
         }
 
         func sendHello(name: String, fingerprint: String, pubkey: String, appv: Int, direct: Bool) {

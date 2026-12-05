@@ -56,7 +56,7 @@ final class LanDiscovery: ObservableObject {
         br.stateUpdateHandler = { state in
             if case .failed = state { br.cancel() }
         }
-        br.browseResultsChangedHandler = { [weak self] results, _ in
+        br.browseResultsChangedHandler = { [weak self] (results: Set<NWBrowser.Result>, _: Set<NWBrowser.Result.Change>) in
             Task { @MainActor in
                 guard let self = self else { return }
                 var found: [Peer] = []
@@ -77,7 +77,7 @@ final class LanDiscovery: ObservableObject {
         let params = NWParameters.tcp
         params.includePeerToPeer = true
         let browser = NWBrowser(for: .bonjour(type: serviceType, domain: nil), using: params)
-        browser.browseResultsChangedHandler = { results, _ in
+        browser.browseResultsChangedHandler = { (results: Set<NWBrowser.Result>, _: Set<NWBrowser.Result.Change>) in
             for r in results {
                 if case .service(let n, _, _) = r.endpoint, n == name {
                     browser.cancel()

@@ -18,6 +18,16 @@ final class ChatSession: ObservableObject {
     let notepad = NotepadSync()
     let rtc = WebRTCClient()
 
+    // 记事本配置的转发绑定（供 SwiftUI TextField 用）
+    var notepadURL: String {
+        get { notepad.boardURL }
+        set { notepad.boardURL = newValue }
+    }
+    var notepadPassword: String {
+        get { notepad.password }
+        set { notepad.password = newValue }
+    }
+
     private var identity: P256.KeyAgreement.PrivateKey!
     private var pubDER: Data!
     private var pubB64: String = ""
