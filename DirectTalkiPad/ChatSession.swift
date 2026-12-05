@@ -77,7 +77,7 @@ final class ChatSession: ObservableObject {
     func connectLAN(to peer: LanDiscovery.Peer) {
         status = "正在连接 \(peer.name)…"
         appendLog("同 WiFi 连接 \(peer.name)")
-        Signaling.connect(host: peer.host, onEvent: { [weak self] ev in
+        Signaling.connect(endpoint: peer.endpoint, onEvent: { [weak self] ev in
             Task { @MainActor in self?.handleSignal(ev) }
         }, onConnected: { [weak self] link in
             Task { @MainActor in

@@ -1,18 +1,16 @@
 import Foundation
 import Network
-import SwiftUI
 
 /// 同一 WiFi 的 mDNS 发现（对应安卓 Discovery.kt）。
 /// 广播 _directtalk._tcp. 服务，同时搜索同 WiFi 下的其他设备。
-/// 实现说明：不用 browseResultsChangedHandler 闭包（该闭包在本工程 Swift 版本下
-/// 有类型推断问题），改用 Timer 定期读 browser.browseResults。
+/// 用 Timer 定期读 browser.browseResults，避免闭包类型推断问题。
 final class LanDiscovery: ObservableObject {
     @Published private(set) var peers: [Peer] = []
 
-    struct Peer: Identifiable, Hashable {
+    struct Peer: Identifiable {
         var id: String { name }
         var name: String
-        var host: String
+        var endpoint: NWEndpoint
     }
 
     private let serviceType = "_directtalk._tcp."
@@ -63,18 +61,25 @@ final class LanDiscovery: ObservableObject {
         self.browser = br
     }
 
-    /// 定期从 browser 读取当前结果
+    /// 定期从 browser 读取当前结果。不解构 service 关联值（避免类型歧义），
+    /// 直接保留 NWEndpoint 供连接使用，显示名用 endpoint 描述。
     private func poll() {
         guard let results = browser?.browseResults else { return }
         let myName = self.serviceName
         var found: [Peer] = []
         for r in results {
-            let endpoint: NWEndpoint = r.endpoint
-            if case .service(let name, _, _) = endpoint {
-                if name != myName {
-                    found.append(Peer(name: name, host: name))
-                }
+            let endpoint = r.endpoint
+            var isService = false
+            switch endpoint {
+            case .service:
+                isService = true
+            default:
+                isService = false
             }
+            if !isService { continue }
+            let desc = String(describing: endpoint)
+            if desc.contains(myName) { continue }  // 跳过自己
+            found.append(Peer(name: desc, endpoint: endpoint))
         }
         self.peers = found
     }

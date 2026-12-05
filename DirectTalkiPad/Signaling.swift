@@ -106,10 +106,9 @@ final class Signaling {
         func cancel() { connection.cancel() }
     }
 
-    /// 主动连到对方信令端口
-    static func connect(host: String, onEvent: @escaping (SignalEvent) -> Void,
+    /// 主动连到对方信令端口（用 mDNS 发现的 NWEndpoint）
+    static func connect(endpoint: NWEndpoint, onEvent: @escaping (SignalEvent) -> Void,
                         onConnected: @escaping (Link) -> Void, onFailed: @escaping (String) -> Void) {
-        let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: signalPort)!)
         let params = NWParameters.tcp
         params.includePeerToPeer = true
         let conn = NWConnection(to: endpoint, using: params)
@@ -124,4 +123,12 @@ final class Signaling {
         }
         conn.start(queue: .global())
     }
+
+    /// 主动连到对方信令端口（用 IP 字符串）
+    static func connect(host: String, onEvent: @escaping (SignalEvent) -> Void,
+                        onConnected: @escaping (Link) -> Void, onFailed: @escaping (String) -> Void) {
+        let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: signalPort)!)
+        connect(endpoint: endpoint, onEvent: onEvent, onConnected: onConnected, onFailed: onFailed)
+    }
+
 }
